@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>クリスマス プレゼント交換会</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="おうちのクリスマス会で使う、プレゼント交換のくじ引きアプリ。くつしたのルーレットで順番を決め、リースを回すと、だれからのプレゼントかが発表されます。">
+<meta name="theme-color" content="#F3CE9E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%233F7D57' stroke-width='8'/%3E%3Cpath d='M16 7 7 3v9zm0 0 9-4v9z' fill='%23C8373B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-phase="setup">
+
+<!-- 使い回す絵 -->
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="knit" width="9" height="8" patternUnits="userSpaceOnUse"><path d="M0 1l4.5 5L9 1" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"/></pattern>
+  </defs>
+
+  <!-- 毛糸のくつした（色は --c と --a） -->
+  <symbol id="i-stocking" viewBox="0 0 100 150">
+    <path d="M16 14C8 2 24-4 24 14" fill="none" stroke="#8A5A3C" stroke-width="4"/>
+    <path d="M9 24h64v62c0 8 4 12 12 15 14 6 18 20 12 31-5 9-15 12-30 12H34c-16 0-25-10-25-25Z" fill="var(--c)"/>
+    <path d="M9 24h64v62c0 8 4 12 12 15 14 6 18 20 12 31-5 9-15 12-30 12H34c-16 0-25-10-25-25Z" fill="url(#knit)"/>
+    <path d="M80 98c2 1 3 2 5 3 14 6 18 20 12 31-4 7-11 10-21 11.5C71 128 71 110 80 98Z" fill="var(--a)"/>
+    <path d="M9 124c10 1 17 9 18 20-11-2-18-10-18-20Z" fill="var(--a)"/>
+    <rect x="3" y="9" width="76" height="27" rx="12" fill="#FFFBF2"/>
+    <path d="M12 30h58" stroke="#E4D2B8" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- プレゼント -->
+  <symbol id="i-gift" viewBox="0 0 64 64">
+    <path d="M32 19C22 3 7 7 11 15c2 5 12 6 21 4Zm0 0C42 3 57 7 53 15c-2 5-12 6-21 4Z" fill="var(--a)"/>
+    <path d="M32 19C26 11 18 10 17 13c0 4 8 6 15 6Zm0 0c6-8 14-9 15-6 0 4-8 6-15 6Z" fill="#4B2E24" fill-opacity=".22"/>
+    <rect x="8" y="30" width="48" height="30" rx="4" fill="var(--c)"/>
+    <rect x="4" y="19" width="56" height="14" rx="4" fill="var(--c)"/>
+    <path d="M8 33h48v3H8z" fill="#4B2E24" fill-opacity=".16"/>
+    <path d="M27 19h10v41H27z" fill="var(--a)"/>
+    <path d="M12 30h40c2 0 4 2 4 4M4 23a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4v23a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V33a4 4 0 0 1-4-4Z" fill="none" stroke="#4B2E24" stroke-opacity=".18" stroke-width="1.5"/>
+  </symbol>
+
+  <!-- リボン結び -->
+  <symbol id="i-bow" viewBox="0 0 160 110">
+    <path d="M74 44 44 108l18-6 12 6 14-52ZM86 44l30 64-18-6-12 6-14-52Z" fill="var(--a)"/>
+    <path d="M74 44 44 108l18-6 12 6 14-52ZM86 44l30 64-18-6-12 6-14-52Z" fill="#4B2E24" fill-opacity=".14"/>
+    <path d="M80 40C58 4 14-6 6 14s4 52 22 54 38-12 52-28Zm0 0c22-36 66-46 74-26s-4 52-22 54-38-12-52-28Z" fill="var(--a)"/>
+    <path d="M78 40C58 22 34 18 28 28s6 24 18 24 22-4 32-12Zm4 0c20-18 44-22 50-12s-6 24-18 24-22-4-32-12Z" fill="#4B2E24" fill-opacity=".17"/>
+    <rect x="65" y="24" width="30" height="34" rx="10" fill="var(--a)"/><rect x="65" y="24" width="30" height="34" rx="10" fill="#fff" fill-opacity=".16"/>
+  </symbol>
+
+  <symbol id="i-swag" viewBox="0 0 240 90"></symbol>
+
+  <symbol id="i-arrow" viewBox="0 0 32 20"><path d="M2 10h24M18 2l9 8-9 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M4 8.5h10a6 6 0 0 1 0 12H8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l5 4.5V5l-5 4.5Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="on" d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path class="off" d="m16.5 9.5 5 5m0-5-5 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="app">
+  <div id="garland" class="garland" aria-hidden="true"></div>
+
+  <ul id="stockings" class="stockings" aria-label="引く人"></ul>
+
+  <main class="room">
+
+    <!-- 窓の外は雪 -->
+    <div class="window" aria-hidden="true">
+      <div class="pane">
+        <canvas id="snow"></canvas>
+        <svg class="town" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 96c60-30 120-24 180-6s140 16 220-14v74H0Z" fill="#48689C"/>
+          <g fill="#1D3156"><path d="M46 78h44v40H46zM250 82h52v36h-52zM330 72h34v44h-34z"/></g>
+          <path d="M38 82l30-28 30 28ZM242 86l34-30 34 30ZM323 76l24-22 24 22Z" fill="#F4F7FD"/>
+          <path d="M56 90h9v11h-9zM72 90h9v11h-9zM260 94h9v11h-9zM282 94h9v11h-9zM341 86h11v12h-11z" fill="#FFD77A"/>
+          <path d="M130 112l16-40 16 40ZM184 114l12-32 12 32ZM216 116l10-26 10 26Z" fill="#2F5A55"/>
+          <path d="M0 118c80-18 150-12 210-4s130 6 190-12v48H0Z" fill="#F4F7FD"/>
+        </svg>
+      </div>
+      <i class="curtain"></i><i class="curtain"></i>
+    </div>
+
+    <header class="sign">
+      <h1><span class="sr">クリスマス プレゼント交換会</span></h1>
+      <p aria-hidden="true">おうちでクリスマス</p>
+      <div id="bunting" class="bunting" aria-hidden="true"></div>
+    </header>
+
+    <div class="host">
+      <p id="bubble" class="bubble" role="status" aria-live="polite"></p>
+      <!-- セーター姿のサンタとねこ -->
+      <svg id="santa" class="santa" viewBox="0 0 350 372" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <clipPath id="sweater-clip"><path d="M98 206C78 262 66 322 62 374h176c-4-52-16-112-36-168Z"/></clipPath>
+        <!-- ねこ -->
+        <g class="cat">
+          <path class="cat-tail" d="M322 360c26 2 28-28 14-44" fill="none" stroke="#DE9440" stroke-width="13" stroke-linecap="round"/>
+          <path d="M254 374c-4-44 10-66 36-66s42 22 38 66Z" fill="#F0B25A"/>
+          <path d="M276 374c-4-24 2-40 14-40s20 16 16 40Z" fill="#FFF3DF"/>
+          <path d="M264 262l24 12-20 16Zm52 0-24 12 20 16Z" fill="#F0B25A" stroke="#F0B25A" stroke-width="6" stroke-linejoin="round"/>
+          <ellipse cx="290" cy="292" rx="33" ry="27" fill="#F0B25A"/>
+          <path d="M290 266v12M279 268l2 9M301 268l-2 9" stroke="#C97B2C" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="290" cy="303" rx="15" ry="11" fill="#FFF3DF"/>
+          <path d="M270 292c3 5 9 5 12 0M298 292c3 5 9 5 12 0M284 304c2 4 5 3 6 0 1 3 4 4 6 0" fill="none" stroke="#4B2E24" stroke-width="3" stroke-linecap="round"/>
+          <path d="M286 297h8l-4 4Z" fill="#C8373B" stroke="#C8373B" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M262 316c18 12 38 12 56 0l2 11c-20 12-40 12-60 0Z" fill="#3F7D57"/><path d="M300 322l14 26-15 4-8-26Z" fill="#33694A"/>
+        </g>
+        <!-- セーター -->
+        <path d="M98 206C78 262 66 322 62 374h176c-4-52-16-112-36-168Z" fill="#C8373B"/>
+        <g clip-path="url(#sweater-clip)">
+          <path d="M40 262h220v44H40Z" fill="#FFF3DF"/>
+          <path d="M40 254l10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7" fill="none" stroke="#FFF3DF" stroke-width="4"/>
+          <path d="M40 319l10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7 10-7 10 7" fill="none" stroke="#FFF3DF" stroke-width="4"/>
+          <path d="M78 298l11-26 11 26ZM114 298l11-26 11 26ZM196 298l11-26 11 26ZM160 298l11-26 11 26Z" fill="#3F7D57"/>
+          <path d="M40 350h220v30H40Z" fill="#A92C31"/><path d="M40 0h220v380H40Z" fill="url(#knit)"/>
+        </g>
+        <!-- 左腕とマグカップ -->
+        <g class="steam" fill="none" stroke="#FFFBF2" stroke-width="5" stroke-linecap="round"><path d="M150 256c-7-8 6-12 0-21"/><path d="M168 256c-7-8 6-12 0-21"/></g>
+        <path d="M104 214c-34 18-58 56-49 88 5 16 22 21 42 17l36-9-9-33-30 7c1-18 13-34 30-44Z" fill="#B02D32"/>
+        <rect x="138" y="258" width="48" height="50" rx="9" fill="#FFFBF2"/><ellipse cx="162" cy="262" rx="20" ry="4.5" fill="#7A4A2E"/>
+        <path d="M162 298c-20-13-12-25-5-23 3 0 5 3 5 5 0-2 2-5 5-5 7-2 15 10-5 23Z" fill="#C8373B"/>
+        <circle cx="139" cy="291" r="16" fill="#3F7D57"/><path d="M122 277l9 34" stroke="#FFFBF2" stroke-width="16" stroke-linecap="round"/>
+        <!-- 右腕とハンドベル -->
+        <g class="santa-arm">
+          <g transform="translate(277 82) rotate(26)">
+            <path d="M0 44V2" stroke="#8A5A3C" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="0" cy="-42" r="7" fill="#B77B1D"/>
+            <path d="M-11 6c0-20-14-24-19-42h60c-5 18-19 22-19 42Z" fill="#F2B544"/><path d="M-2 4c0-18-10-24-14-38h10c2 14 8 22 8 38Z" fill="#FFD98A"/>
+            <path d="M-31-37h62" stroke="#DB9A2B" stroke-width="7" stroke-linecap="round"/>
+            <path d="M0 9l-16-9v18Zm0 0 16-9v18Z" fill="#C8373B" stroke="#C8373B" stroke-width="4" stroke-linejoin="round"/>
+          </g>
+          <path d="M194 214c30-10 47-32 51-62l37 10c-4 48-29 88-70 100Z" fill="#B02D32"/>
+          <path d="M247 148c-7-18 3-33 19-32 18 2 24 18 17 38Z" fill="#3F7D57"/>
+          <path d="M245 151l38 10" stroke="#FFFBF2" stroke-width="20" stroke-linecap="round"/>
+        </g>
+        <!-- 顔 -->
+        <circle cx="150" cy="138" r="60" fill="#FFD9B8"/>
+        <circle cx="112" cy="152" r="12" fill="#F4A28C" fill-opacity=".7"/><circle cx="188" cy="152" r="12" fill="#F4A28C" fill-opacity=".7"/>
+        <path d="M90 134c-16 18-14 40-2 48 0 20 16 30 28 28 8 14 26 18 34 12 10 6 28 2 34-12 14 2 28-8 28-28 12-8 14-30-2-48-4 16-12 24-22 28h-76c-10-4-18-12-22-28Z" fill="#FFF6E8"/>
+        <path d="M134 177c4 18 28 18 32 0Z" fill="#8E2A28"/>
+        <path d="M150 164c-10 14-34 18-46 4 14 0 18-16 32-16 8 0 12 4 14 12 2-8 6-12 14-12 14 0 18 16 32 16-12 14-36 10-46-4Z" fill="#fff" stroke="#EBD9BF" stroke-width="2.5"/>
+        <circle cx="150" cy="150" r="12" fill="#EE8068"/>
+        <path d="M118 134c4-9 14-9 18 0M164 134c4-9 14-9 18 0" fill="none" stroke="#4B2E24" stroke-width="5" stroke-linecap="round"/>
+        <!-- 毛糸の帽子 -->
+        <path d="M206 36c24 6 36 24 37 44" fill="none" stroke="#B02D32" stroke-width="17" stroke-linecap="round"/>
+        <path d="M90 98C96 44 150 14 210 32c-8 8-12 16-10 24 8 12 12 26 12 42Z" fill="#C8373B"/><path d="M90 98C96 44 150 14 210 32c-8 8-12 16-10 24 8 12 12 26 12 42Z" fill="url(#knit)"/>
+        <circle cx="243" cy="86" r="16" fill="#FFFBF2"/>
+        <rect x="78" y="84" width="144" height="31" rx="15.5" fill="#FFFBF2"/><path d="M94 107h112" stroke="#E4D2B8" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <form id="entry" class="entry" autocomplete="off" novalidate>
+      <label for="name">参加する人の名前</label>
+      <div class="entry-row">
+        <input id="name" type="text" enterkeyhint="done" placeholder="例：さくら" aria-describedby="entry-help entry-error">
+        <button type="submit" class="btn btn-green">参加する</button>
+      </div>
+      <p id="entry-error" class="error" role="alert"></p>
+      <p id="entry-help">「、」や改行で区切ると、まとめて入れられます。1人1つずつプレゼントを用意してください。</p>
+    </form>
+
+    <!-- 参加者が増えるとプレゼントも増えるツリー -->
+    <div class="tree" aria-hidden="true">
+      <svg viewBox="0 0 280 330" preserveAspectRatio="xMidYMax meet">
+        <path d="M124 280h32v44h-32z" fill="#8A5A3C"/>
+        <path d="M140 150C116 208 70 250 22 276c-8 10 4 18 18 16 66 12 134 12 200 0 14 2 26-6 18-16-48-26-94-68-118-126Z" fill="#33694A"/>
+        <path d="M140 92c-20 54-58 92-98 114-8 9 2 16 14 15 56 10 112 10 168 0 12 1 22-6 14-15-40-22-78-60-98-114Z" fill="#3F7D57"/>
+        <path d="M140 34c-14 46-44 80-76 100-7 8 2 14 12 13 42 8 86 8 128 0 10 1 19-5 12-13-32-20-62-54-76-100Z" fill="#4F9168"/>
+        <g fill="none" stroke="#FFF3DF" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"><path d="M84 136c40 10 74 6 104-8M62 208c56 14 106 8 152-10M44 280c70 16 134 10 188-12"/></g>
+        <circle cx="116" cy="118" r="10" fill="#C8373B"/><circle cx="162" cy="96" r="9" fill="#F2B544"/><circle cx="92" cy="188" r="11" fill="#F2B544"/><circle cx="150" cy="180" r="11" fill="#C8373B"/><circle cx="196" cy="184" r="10" fill="#7FA9D8"/><circle cx="70" cy="258" r="12" fill="#C8373B"/><circle cx="128" cy="250" r="11" fill="#7FA9D8"/><circle cx="184" cy="256" r="12" fill="#F2B544"/><circle cx="224" cy="264" r="10" fill="#C8373B"/>
+        <path d="M140 8l9 19 21 3-15 14 4 21-19-10-19 10 4-21-15-14 21-3Z" fill="#F2B544" stroke="#F2B544" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+      <div id="under-tree"></div>
+    </div>
+
+    <!-- リースのルーレット -->
+    <button id="machine" class="machine" type="button" tabindex="-1" aria-hidden="true">
+      <svg viewBox="0 0 440 440" preserveAspectRatio="xMidYMax meet">
+        <g class="hang">
+          <path d="M206-900h28V70h-28z" fill="#C8373B"/>
+          <circle cx="220" cy="203" r="112" fill="none" stroke="#0C1630" stroke-opacity=".2" stroke-width="64"/>
+          <g id="wreath"></g>
+          <use href="#i-bow" x="130" y="22" width="180" height="124" style="--a:#C8373B"/>
+        </g>
+        <!-- 毛糸のかご -->
+        <path d="M136 372c0-18 168-18 168 0v14H136Z" fill="#8A5A3C"/>
+        <g id="ball" visibility="hidden"><path d="M-7-28h14v10H-7z" fill="#DB9A2B"/><circle r="21" fill="var(--c)"/><path d="M-21 0a21 21 0 0 0 42 0c-10 7-32 7-42 0Z" fill="var(--a)"/><circle cx="-7" cy="-9" r="5" fill="#fff" fill-opacity=".6"/></g>
+        <path d="M130 378h180l-16 58c-1 4-4 6-8 6H154c-4 0-7-2-8-6Z" fill="#C98F55"/>
+        <path d="M138 402h164M145 424h150" stroke="#A86F3A" stroke-width="5"/>
+        <path d="M160 384l8 54M190 384l4 54M220 384v54M250 384l-4 54M280 384l-8 54" stroke="#A86F3A" stroke-width="5"/>
+        <path d="M126 372h188v10c0 12-23 12-23 0 0 12-24 12-24 0 0 12-23 12-23 0 0 12-24 12-24 0 0 12-24 12-24 0 0 12-23 12-23 0 0 12-24 12-24 0 0 12-23 12-23 0Z" fill="#FFFBF2"/>
+      </svg>
+    </button>
+
+    <section class="board" aria-labelledby="board-title">
+      <h2 id="board-title"><span>みんなのプレゼント</span><em id="left"></em></h2>
+      <ul id="gifts"></ul>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 id="results-title">みんなに届きました！</h2>
+      <ol id="pairs"></ol>
+    </section>
+  </main>
+
+  <footer class="table">
+    <p id="progress" class="progress"></p>
+    <div class="actions">
+      <button id="primary" type="button" class="btn btn-gold"></button>
+      <button id="copy" type="button" class="btn btn-paper">結果をコピー</button>
+      <button id="edit" type="button" class="btn btn-paper">メンバーを変える</button>
+    </div>
+    <div class="tools">
+      <button id="undo" type="button"><svg><use href="#i-undo"/></svg><span>ひとつ戻す</span></button>
+      <button id="reset" type="button"><svg><use href="#i-reset"/></svg><span>最初から</span></button>
+      <button id="sound" type="button" aria-pressed="true"><svg><use href="#i-sound"/></svg><span>音</span></button>
+      <button id="full" type="button"><svg><use href="#i-full"/></svg><span>全画面</span></button>
+    </div>
+  </footer>
+</div>
+
+<!-- 発表：画面いっぱいの包装紙と名札 -->
+<section id="reveal" class="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-name" hidden>
+  <i class="band band-h" aria-hidden="true"></i>
+  <i class="band band-v" aria-hidden="true"></i>
+  <div class="reveal-in">
+    <svg class="bow" aria-hidden="true"><use href="#i-bow"/></svg>
+    <div class="tag">
+      <p class="greeting">メリークリスマス！</p>
+      <h2 id="reveal-name"><b id="giver"></b><span>からのプレゼント</span></h2>
+      <div class="handover">
+        <strong id="from"></strong>
+        <svg class="gift-icon" aria-hidden="true"><use href="#i-gift"/></svg>
+        <svg class="arrow" role="img" aria-label="から"><use href="#i-arrow"/></svg>
+        <strong id="to"></strong>
+      </div>
+      <p id="handover-text" class="handover-text"></p>
+      <div class="reveal-actions">
+        <button id="next" type="button" class="btn btn-red"></button>
+        <button id="redraw" type="button" class="link">引き直す</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="confirm">
+  <p id="confirm-text"></p>
+  <div>
+    <button type="button" id="confirm-no" class="btn btn-paper">やめる</button>
+    <button type="button" id="confirm-yes" class="btn btn-red"></button>
+  </div>
+</dialog>
+
+<p id="toast" class="toast" role="status" hidden></p>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="js/lottery.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
