@@ -60,5 +60,20 @@
     }
   }
 
-  return { randomInt, shuffle, pickDrawer, drawGift };
+  /**
+   * drawer が引く可能性のあるプレゼントの一覧。1つだけなら、引く前から結果が決まっている。
+   *
+   * 自分のものは引けない。さらに、それを引くと最後の1人に自分のものだけが残るものも引けない。
+   * （残りが2人以上いれば、だれも自分のものに当たらない組み合わせは必ず作れる）
+   */
+  function choices(drawer, remainingDrawers, remainingGifts) {
+    const others = remainingDrawers.filter((d) => d !== drawer);
+    return remainingGifts.filter((gift) => {
+      if (gift === drawer) return false;
+      const rest = remainingGifts.filter((g) => g !== gift);
+      return !(others.length === 1 && rest[0] === others[0]);
+    });
+  }
+
+  return { randomInt, shuffle, pickDrawer, drawGift, choices };
 });

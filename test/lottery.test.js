@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { pickDrawer, drawGift, randomInt } = require('../js/lottery.js');
+const { pickDrawer, drawGift, choices, randomInt } = require('../js/lottery.js');
 
 function playAll(n) {
   let drawers = Array.from({ length: n }, (_, i) => 'p' + i);
@@ -32,6 +32,26 @@ test('残り2人のとき、最後の人が自分のプレゼントに当たる�
   for (let i = 0; i < 500; i++) {
     // a が c を引くと b に自分の b しか残らないので、a は必ず b を引く
     assert.equal(drawGift('a', ['a', 'b'], ['b', 'c']), 'b');
+  }
+});
+
+test('choices は、引く前から結果が決まっている場面で1つだけを返す', () => {
+  assert.deepEqual(choices('a', ['a'], ['b']), ['b']); // 最後の1人
+  assert.deepEqual(choices('a', ['a', 'b'], ['a', 'b']), ['b']); // 残り2人が互いのものを持っている
+  assert.deepEqual(choices('a', ['a', 'b'], ['b', 'c']), ['b']); // c を引くと b に自分のものが残る
+  assert.deepEqual(choices('b', ['a', 'b'], ['b', 'c']), ['c']);
+  assert.deepEqual(choices('a', ['a', 'b'], ['c', 'd']), ['c', 'd']); // どちらでもよい
+  assert.deepEqual(choices('a', ['a', 'b', 'c'], ['a', 'b', 'c']), ['b', 'c']);
+});
+
+test('drawGift は choices にあるものだけを、choices は drawGift が出すものをすべて返す', () => {
+  const cases = [[['a', 'b'], ['b', 'c']], [['a', 'b', 'c'], ['a', 'b', 'd']], [['a', 'b', 'c'], ['b', 'c', 'd']], [['a', 'b', 'c', 'd'], ['a', 'b', 'c', 'd']]];
+  for (const [drawers, gifts] of cases) {
+    for (const drawer of drawers) {
+      const seen = new Set();
+      for (let i = 0; i < 400; i++) seen.add(drawGift(drawer, drawers, gifts));
+      assert.deepEqual([...seen].sort(), choices(drawer, drawers, gifts).sort());
+    }
   }
 });
 

@@ -3,7 +3,7 @@
  *
  *   setup  名前の入力
  *   pick   引く人を決める
- *   ready  選ばれた人がリースを回す
+ *   ready  選ばれた人がリースを回す（当たるプレゼントが決まっている回は、回さずに受け取る）
  *   reveal だれのプレゼントかを発表
  *   done   全員分の結果
  */
@@ -54,6 +54,12 @@
   const person = (id) => state.people.find((p) => p.id === id);
   const drawersLeft = () => state.people.map((p) => p.id).filter((id) => !state.draws.some((d) => d.drawer === id));
   const giftsLeft = () => state.people.map((p) => p.id).filter((id) => !state.draws.some((d) => d.giver === id));
+  /** 引く前から当たるプレゼントが1つに決まっている回なら、その用意した人のID */
+  function fixedGift() {
+    if (state.phase !== 'ready') return null;
+    const list = Lottery.choices(state.current, drawersLeft(), giftsLeft());
+    return list.length === 1 ? list[0] : null;
+  }
   const san = (name) => (/(さん|サン|くん|クン|君|ちゃん|チャン|様|さま|先生|先輩|部長|課長|社長)$/.test(name) ? name : name + 'さん');
   const width = (s) => [...s].reduce((n, c) => n + (c.codePointAt(0) < 0x2000 ? 0.66 : 1), 0);
 
@@ -179,7 +185,10 @@
         if (left === n) return 'さあ、はじめはだれの番かな？';
         if (left === 1) return 'いよいよ最後のひとり！';
         return '次は、だれの番かな？';
-      case 'ready': return `${san(person(state.current).name)}、どうぞ！リースを回してね`;
+      case 'ready':
+        if (!fixedGift()) return `${san(person(state.current).name)}、どうぞ！リースを回してね`;
+        if (left === 1) return `最後は${san(person(state.current).name)}！残りものには福があるよ`;
+        return `${san(person(state.current).name)}のプレゼントは、もう決まっているよ`;
       case 'done': return 'みんな、メリークリスマス！';
       default: return 'メリークリスマス！';
     }
@@ -198,7 +207,7 @@
     $('progress').textContent = state.phase === 'setup' ? (n ? `参加する人 ${n}人` : '')
       : state.phase === 'done' ? `${n}人みんなに届きました` : `${state.draws.length + (state.phase === 'reveal' ? 0 : 1)}人目 / 全${n}人`;
     $('primary').textContent = {
-      setup: '交換会をはじめる', pick: 'だれの番か決める', ready: 'リースを回す', reveal: '発表中', done: '同じメンバーでもう一度',
+      setup: '交換会をはじめる', pick: 'だれの番か決める', ready: fixedGift() ? 'プレゼントを受け取る' : 'リースを回す', reveal: '発表中', done: '同じメンバーでもう一度',
     }[state.phase];
     $('primary').disabled = state.phase === 'setup' && n < 2;
     $('undo').disabled = state.phase === 'pick' && !state.draws.length;
@@ -266,12 +275,13 @@
   async function pick() {
     const left = drawersLeft();
     const winner = Lottery.pickDrawer(left);
+    if (left.length === 1) { Sound.chosen(); return go({ phase: 'ready', current: winner }); } // 1人だけなら選ぶまでもない
     setBusy(true);
     say('だれかな、だれかな？');
     document.body.toggleAttribute('data-picking', true);
     const els = [...$('stockings').children].filter((li) => left.includes(li.dataset.id));
     const { finished } = FX.roulette(els, els.find((li) => li.dataset.id === winner), {
-      duration: left.length === 1 ? 1500 : 4200, minSteps: 22, onTick: Sound.tick,
+      duration: 4200, minSteps: 22, onTick: Sound.tick,
     });
     await finished;
     await FX.wait(450);
@@ -284,6 +294,7 @@
   async function spin() {
     const drawer = state.current;
     const giver = Lottery.drawGift(drawer, drawersLeft(), giftsLeft());
+    if (fixedGift()) return handOver(drawer, giver);
     setBusy(true);
     say('くるくるくる…');
     dress(document.querySelector('.machine'), giver); // 当たりのオーナメントを、用意した人の色にする
@@ -300,16 +311,43 @@
     say('ころん！');
     await FX.dropBall(machine, (vol) => Sound.knock(vol));
 
-    const ball = machine.ball.getBoundingClientRect();
-    const x = ball.left + ball.width / 2, y = ball.top + ball.height / 2;
+    const from = machine.ball.getBoundingClientRect();
+    const shown = reveal(drawer, giver, from); // 発表画面がかぶさってから、かげでリースを元に戻す
+    FX.restMachine(machine);
+    await shown;
+  }
+
+  /**
+   * 当たるプレゼントが決まっている回。リースは回さず、サンタが鈴を鳴らして
+   * そのプレゼントをひょいと持ち上げ、そこから発表画面を広げる。
+   */
+  async function handOver(drawer, giver) {
+    setBusy(true);
+    say('はい、どうぞ！');
+    const target = [...$('gifts').children].find((li) => li.dataset.id === giver);
+    document.querySelector('.board').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    target.scrollIntoView({ block: 'nearest' });
+    document.body.toggleAttribute('data-giving', true);
+    document.body.toggleAttribute('data-ringing', true);
+    target.classList.add('is-lit', 'is-given');
+    Sound.chosen();
+    await FX.wait(FX.calm.matches ? 500 : 1250);
+    const from = target.getBoundingClientRect();
+    document.body.removeAttribute('data-giving');
+    document.body.removeAttribute('data-ringing');
+    await reveal(drawer, giver, from);
+  }
+
+  /** 発表画面を、from（オーナメントやプレゼントの位置）から丸く広げて出す */
+  async function reveal(drawer, giver, from) {
+    const x = from.left + from.width / 2, y = from.top + from.height / 2;
     setBusy(false);
     $('reveal').classList.add('is-entering');
     go({ phase: 'reveal', current: null, draws: state.draws.concat({ drawer, giver }) });
-    FX.restMachine(machine);
     Sound.chime();
     if (!FX.calm.matches && $('reveal').animate) {
       $('reveal').animate(
-        [{ clipPath: `circle(${ball.width / 2}px at ${x}px ${y}px)` }, { clipPath: `circle(150vmax at ${x}px ${y}px)` }],
+        [{ clipPath: `circle(${Math.min(from.width, from.height) / 2}px at ${x}px ${y}px)` }, { clipPath: `circle(150vmax at ${x}px ${y}px)` }],
         { duration: 650, easing: 'cubic-bezier(.6,0,.6,1)' },
       );
       await FX.wait(2700);
@@ -319,7 +357,9 @@
 
   function next() {
     FX.clearConfetti();
-    if (drawersLeft().length) return go({ phase: 'pick' });
+    const left = drawersLeft();
+    if (left.length === 1) { Sound.chosen(); return go({ phase: 'ready', current: left[0] }); } // 最後の1人は選ぶまでもない
+    if (left.length) return go({ phase: 'pick' });
     go({ phase: 'done' });
     celebrate();
   }
