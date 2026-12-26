@@ -9,6 +9,14 @@
 - PC・テレビ・タブレット・スマホの画面に対応
 - 参加者は2〜40人
 
+## 画面のようす
+
+![名前を入れる画面。参加者のくつしたが並び、ツリーの下にプレゼントが置かれている](docs/images/01-setup.png)
+
+| リースを回す | 発表 | 結果一覧 |
+| --- | --- | --- |
+| ![引く人が決まり、リースを回す画面](docs/images/02-wreath.png) | ![だれからのプレゼントかを発表する画面](docs/images/03-reveal.png) | ![全員分の結果一覧の画面](docs/images/04-results.png) |
+
 ## 遊び方
 
 1. **名前を入れる** 参加する人の名前を入れると、くつしたが飾られ、ツリーの下にプレゼントが増えます。「、」や改行で区切ると、まとめて入れられます。
@@ -69,6 +77,7 @@ js/sound.js           効果音（Web Audio API で合成）
 js/effects.js         ガーランド・雪・紙吹雪・ルーレット・リースの動き
 js/app.js             進行と画面の更新
 fonts/                Yusei Magic、Mochiy Pop One
+docs/images/          README 用のスクリーンショット
 test/lottery.test.js  抽選ロジックのテスト
 ```
 
